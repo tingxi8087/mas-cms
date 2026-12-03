@@ -1,5 +1,5 @@
 import { forwardRef, useImperativeHandle, useState } from "react";
-import { Modal } from "antd";
+import { Modal } from "paper-ink";
 import MarkdownViewer from "@/components/MarkdownViewer";
 import styles from "./index.module.less";
 
@@ -60,7 +60,8 @@ const DocumentModal = forwardRef<DocumentModalRef, {}>(function DocumentModal(_,
 
   return <Modal title={document?.title} open={visible} onCancel={handleClose} footer={null} width={840}>
     {document && <div key={document.path} className={styles.document}>
-      <MarkdownViewer content={document.text} onLinkClick={handleLinkClick} />
+      <MarkdownViewer content={document.text} onLinkClick={handleLinkClick}
+        resolveLink={href => new URL(href, `https://github.com/tingxi8087/mas-cms/blob/main/${document.path}`).href} />
     </div>}
   </Modal>;
 });

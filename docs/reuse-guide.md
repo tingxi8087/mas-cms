@@ -18,29 +18,29 @@
 | 文档弹窗 | `src/views/index/components/DocumentModal` | 无业务 props，通过 `ref.open(config)` 传入文档、目录和事件回调 |
 | CRUD 弹窗 | `src/views/UserCurd/components/UserFormModal` | 通过 ref 的 `open(config)` 打开 |
 | HTTP | `src/http/index.ts`、`src/http/request.ts` | 沿用现有客户端和拦截器 |
-| Markdown 文档 | `src/components/MarkdownViewer` | GFM 渲染与局部样式；首页 DocumentModal 通过 ref.open({ document, documents, onEvent }) 打开，内部处理文档跳转与关闭 |
+| Markdown 文档 | `src/components/MarkdownViewer` | GFM 渲染与局部样式；介绍页通过 resolveLink 解析仓库相对链接；首页 DocumentModal 通过 ref.open({ document, documents, onEvent }) 打开，内部处理文档跳转与关闭 |
 | ECharts 图表 | `src/components/EChart` | [图表说明](charts.md)、`src/views/ChartExamples` |
-| 富文本 | `src/components/EditorPro` | 优先检查已有封装 |
+| 富文本 | `src/components/EditorPro` | Tiptap 3，以 HTML value / onChange 读写；运行示例在 /editor |
 | 面包屑 | `src/components/PublicBreadcrumb` | 沿用布局提供的入口 |
 | 本地缓存与工具 | `src/hooks/useTableHooks.ts`、`src/utils/index.ts` | 先检查数据格式和已有调用 |
 
 ## 基础 UI 选择
 
-已有封装负责项目一致性，Ant Design 负责基础交互。以下是选择入口，不要求为每个组件再写一层公共包装。
+已有封装负责项目一致性，Paper Ink 负责基础交互。以下是选择入口，不要求为每个组件再写一层公共包装。
 
 | 需求 | 优先选择 | 说明 |
 | --- | --- | --- |
 | 列表查询 | `SearchTableForm` | 复用展开、字段配置和缓存，不另建查询面板框架 |
-| 数据列表 | Ant Design `Table` + 表格 hooks | 使用现有分页、loading、rowSelection 等接口 |
-| 编辑表单 | `Form`、`Form.Item` 与现有输入组件 | 校验、错误展示等先用 Form 能力 |
+| 数据列表 | Paper Ink `Table` + 表格 hooks | 使用现有分页、loading、selection 等接口 |
+| 编辑表单 | `Form`、`Form.Field` 与现有输入组件 | 校验、错误展示等先用 Form 能力 |
 | 输入和选择 | `Input`、`InputNumber`、`Select`、`DatePicker`、`Checkbox`、`Switch` | 保留组件自带的键盘操作、禁用和校验行为 |
 | 弹窗与侧栏详情 | `Modal`、`Drawer` | 自定义弹窗遵循下方 ref.open 约定；Drawer 沿用现有实现 |
 | 确认与反馈 | `Popconfirm`、`Modal`、`message`、`notification`、`Alert` | 按信息用途选择，不自建提示系统 |
 | 加载、空结果、结果页 | `Spin`、`Skeleton`、`Empty`、`Result` | 组合现有组件表达页面状态 |
 | 信息分组与详情 | `Card`、`Tabs`、`Descriptions`、`Tag`、`Typography` | 保持现有紧凑风格 |
-| 布局与间距 | `Space`、`Row`／`Col` 或局部 CSS | 按需要使用，不为简单布局额外封装 |
+| 布局与间距 | `Inline`、`Stack`、`SimpleGrid` 或局部 CSS | 按需要使用，不为简单布局额外封装 |
 
-使用前确认当前安装的 Ant Design 版本支持相应 API；不要凭其他版本经验照搬属性。项目图标沿用 `@ant-design/icons`，全局状态沿用 e-boxes，不为了套用通用模板更换依赖。
+使用前确认当前安装的 Paper Ink 版本支持相应 API；不要凭其他版本经验照搬属性。项目图标沿用 `paper-ink/icons`，全局状态沿用 e-boxes，不为了套用通用模板更换依赖。
 
 ## 弹窗使用方式
 
@@ -111,7 +111,7 @@ const { checkedIds, changeChecked } = useTableChecked({
   setTableData: table.setTableData,
   idName: "id",
 });
-// Table 的 selectedRowKeys 使用 checkedIds。
+// Table 的 selection.checkedIds 使用 checkedIds。
 // 单选：changeChecked([record.id], checked)。
 // 全选：changeChecked(changedRows.map(row => row.id), checked)。
 // 清空：changeChecked(checkedIds, false)。
@@ -135,4 +135,4 @@ npm run test:e2e
 npm run build
 ```
 
-单元测试覆盖通用 hooks。浏览器测试覆盖 main 的用户 CRUD 和 e-boxes 示例，使用独立的 8781 端口，测试框架负责启动和回收服务。
+单元测试覆盖通用 hooks、用户数据与文档渲染。浏览器回归覆盖文档与演示导航、用户 CRUD、图表、e-boxes、权限与编辑器。Playwright 默认在 8781 端口启动和回收服务；并行自测可通过 `MAS_CMS_TEST_PORT` 指定独立端口。

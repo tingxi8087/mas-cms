@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
-import { Alert, Button, Card, Empty, Segmented, Space, Spin, Switch, Tag } from "antd";
-import { ReloadOutlined } from "@ant-design/icons";
+import { Alert, Button, Card, Empty, Segmented, Inline, Spin, Switch, Tag } from "paper-ink";
+import { IconRefresh } from "paper-ink/icons";
 import type { EChartsCoreOption } from "echarts/core";
 import EChart from "@/components/EChart";
 import { useResource } from "@/hooks/useResource";
 import { getChartData } from "@/mock/charts";
 import styles from "./index.module.less";
-const colors = ["#1677ff", "#13a8a8", "#faad14", "#8695ac"];
+const colors = ["#54673f", "#438579", "#cb9849", "#89909a"];
 export default function ChartExamples() {
   const [days, setDays] = useState(7);
   const [empty, setEmpty] = useState(false);
@@ -25,8 +25,8 @@ export default function ChartExamples() {
   const titles = ["访问趋势", "部门用户分布", "用户状态占比", "部门角色构成"];
   return <div className={styles.page}>
     <Card size="small"><div className={styles.toolbar}>
-      <Space wrap><Tag color="blue">本地 Mock</Tag><span>趋势范围</span><Segmented aria-label="趋势范围" value={days} options={[{ label: "近 7 天", value: 7 }, { label: "近 30 天", value: 30 }]} onChange={value => setDays(Number(value))} /></Space>
-      <Space><span>空数据演示</span><Switch aria-label="空数据演示" checked={empty} onChange={setEmpty} /><Button icon={<ReloadOutlined aria-hidden />} loading={resource.loading} onClick={resource.reload}>刷新数据</Button></Space>
+      <Inline wrap><Tag>本地 Mock</Tag><span>趋势范围</span><Segmented style={{ whiteSpace: "nowrap" }} aria-label="趋势范围" value={days} options={[{ label: "近 7 天", value: 7 }, { label: "近 30 天", value: 30 }]} onChange={value => setDays(Number(value))} /></Inline>
+      <Inline><span>空数据演示</span><Switch aria-label="空数据演示" checked={empty} onChange={setEmpty} /><Button icon={<IconRefresh size={16} aria-hidden />} loading={resource.loading} onClick={resource.reload}>刷新数据</Button></Inline>
     </div></Card>
     {resource.error ? <Alert type="error" message="图表数据读取失败" action={<Button onClick={resource.reload}>重试</Button>} /> :
       <div className={styles.grid}>{titles.map((title, index) => <Card key={title} size="small" title={title} extra={<Tag>{["折线图", "柱状图", "环形图", "堆叠条形图"][index]}</Tag>}>

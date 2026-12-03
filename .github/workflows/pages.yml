@@ -1,4 +1,4 @@
-name: Deploy main demo to GitHub Pages
+name: Deploy docs and demo to GitHub Pages
 
 on:
   push:
@@ -29,7 +29,11 @@ jobs:
         run: npm run lint
       - name: Test
         run: npm test
-      - name: Build main demo
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests
+        run: npm run test:e2e
+      - name: Build documentation and demo
         run: npm run build -- --base=/mas-cms/
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -4,9 +4,10 @@ import path from "path";
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
+  cacheDir: process.env.MAS_CMS_TEST_PORT ? `node_modules/.vite-e2e-${process.env.MAS_CMS_TEST_PORT}` : undefined,
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "src"),
+      "@": path.resolve(import.meta.dirname, "src"),
     },
   },
   base: "./",

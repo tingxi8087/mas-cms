@@ -2,7 +2,7 @@
 .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .description, .label, .note { color: #738095; font-size: 12px; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.grid > :global(.ant-card) { height: 100%; }
+.grid > * { min-width: 0; }
 .counter { display: flex; align-items: center; flex-direction: column; gap: 12px; padding: 8px 0 20px;
   strong { font: 600 52px/1.2 ui-monospace, SFMono-Regular, monospace; color: #1677ff; font-variant-numeric: tabular-nums; }
 }
@@ -21,3 +21,5 @@
   pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; min-height: 80px; padding: 12px; border-radius: 6px; background: #f5f7fa; color: #334155; font: 12px/1.8 ui-monospace, SFMono-Regular, monospace; }
 }
 .note { margin: 14px 0 0; line-height: 1.8; }
+
+@media (max-width: 940px) { .grid, .codeGrid { grid-template-columns: 1fr; } }

@@ -4,7 +4,7 @@
 
 ## 查询和表格
 
-查询复用 `SearchTableForm`：姓名、账号、状态、部门、角色多选、注册日期范围、年龄范围和用户 ID。默认收起，支持展开、字段显隐与排序，配置沿用 `user-curd-search-fields` 缓存。部门通过 `custom` 组合 Ant Design TreeSelect，日期和数字范围使用已有包装组件，不新增查询框架。
+查询复用 `SearchTableForm`：姓名、账号、状态、部门、角色多选、注册日期范围、年龄范围和用户 ID。默认收起，支持展开、字段显隐与排序，配置沿用 `user-curd-search-fields` 缓存。部门使用异步 Select 检索完整路径并提交 ID。日期范围提交 YYYY-MM-DD 字符串，数字范围可单独填写上下限。
 
 不同条件之间取交集，多个角色匹配任一所选角色，日期及年龄范围包含两端。清空或重置后恢复全量查询。表格复用 `useBasePageTable` 和 `useTableChecked`，选中态来自行上的 `_checked`，查询、翻页、刷新和批量操作后清空选择。
 
@@ -14,7 +14,7 @@
 
 继续通过 `UserFormModal` 的 ref 调用 `open(config)`，参数包括 `mode`、`initialValues`、标题、按钮文字和 `onEvent`。只有调用方保存成功才关闭弹窗；失败提示错误并保留输入。
 
-表单以基础资料、组织与状态、个人偏好分组，展示 Input、InputNumber、Radio、TreeSelect、Select、DatePicker、Upload、Switch、Checkbox 和 TextArea。姓名、账号、年龄、手机号、邮箱、部门和角色必填；账号格式与唯一性、联系方式格式有校验。
+表单以基础资料、组织与状态、个人偏好分组，展示 Input、InputNumber、RadioGroup、Select、DatePicker、Upload、Switch、CheckboxGroup 和 TextArea。姓名、账号、年龄、手机号、邮箱、部门和角色必填；账号格式与唯一性、联系方式格式有校验。
 
 头像使用 FileReader 做本地预览，仅支持 2 MB 以内的 PNG/JPG，不发送上传请求。生日、爱好、头像和描述可清空。日期转为字符串传给 Mock，列表返回数据副本，UI 选中字段不会写回 Mock。
 

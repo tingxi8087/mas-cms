@@ -1,5 +1,5 @@
-import { Button, Card, Input, InputNumber, Space, Switch, Tag, Typography } from "antd";
-import { MinusOutlined, PlusOutlined, ReloadOutlined, ThunderboltOutlined } from "@ant-design/icons";
+import { Button, Card, Input, InputNumber, Inline, Switch, Tag, Typography } from "paper-ink";
+import { IconMinus, IconPlus, IconRefresh, IconBolt } from "paper-ink/icons";
 import eBox from "e-boxes";
 import styles from "./index.module.less";
 
@@ -13,15 +13,15 @@ function Counter() {
       <div className={styles.counter}>
         <span className={styles.label}>当前数值</span>
         <strong aria-live="polite" aria-label="当前计数">{count}</strong>
-        <Space>
-          <Button aria-label="减少计数" icon={<MinusOutlined aria-hidden />} onClick={() => { state.count = count - step; }} />
-          <Button type="primary" icon={<PlusOutlined aria-hidden />} onClick={() => { state.count = count + step; }}>增加</Button>
+        <Inline>
+          <Button aria-label="减少计数" icon={<IconMinus aria-hidden />} onClick={() => { state.count = count - step; }} />
+          <Button type="primary" aria-label="增加计数" icon={<IconPlus aria-hidden />} onClick={() => { state.count = count + step; }}>增加</Button>
           <Button onClick={() => { state.count = 0; }}>归零</Button>
-        </Space>
+        </Inline>
       </div>
       <div className={styles.field}>
         <label htmlFor="counter-step">每次增减</label>
-        <InputNumber id="counter-step" min={1} max={100} precision={0} value={step} onChange={(value) => { state.step = value ?? 1; }} />
+        <InputNumber id="counter-step" min={1} max={100} precision={0} value={step} onChange={(value) => { state.step = Number(value ?? 1); }} />
       </div>
     </Card>
   );
@@ -49,7 +49,7 @@ function Preview() {
   return (
     <Card size="small" title="实时预览" extra={<span className={styles.live}>同步中</span>}>
       <div className={styles.preview}>
-        <span className={styles.previewIcon}><ThunderboltOutlined aria-hidden /></span>
+        <span className={styles.previewIcon}><IconBolt aria-hidden /></span>
         <h3>{name || "未命名工作空间"}</h3>
         <Tag color={notifications ? "green" : "default"}>{notifications ? "通知已开启" : "通知已关闭"}</Tag>
         <dl><div><dt>当前计数</dt><dd data-testid="preview-count">{count}</dd></div><div><dt>增减步长</dt><dd>{step}</dd></div></dl>
@@ -63,7 +63,7 @@ export default function EBoxUse() {
     <div className={styles.page}>
       <div className={styles.toolbar}>
         <span className={styles.description}>修改状态，观察不同组件的同步变化。</span>
-        <Button icon={<ReloadOutlined aria-hidden />} onClick={() => state.set({ ...defaults })}>重置示例</Button>
+        <Button icon={<IconRefresh aria-hidden />} onClick={() => state.set({ ...defaults })}>重置示例</Button>
       </div>
       <div className={styles.grid}><Counter /><Preferences /><Preview /></div>
       <Card size="small" title="使用方式" extra={<Typography.Link href="https://github.com/tingxi8087/e-boxes" target="_blank" rel="noreferrer">查看源码</Typography.Link>}>

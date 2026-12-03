@@ -3,6 +3,7 @@
 用 react-markdown 与 remark-gfm 展示 Markdown，支持标题、列表、引用、表格、任务列表和代码块。组件自带局部样式，长表格和代码块横向滚动，不包含弹窗或业务文档目录。
 
 - `content: string`：Markdown 原文。
+- `resolveLink?: (href: string) => string`：指定文档的链接解析方式。介绍页将仓库内的相对文件路径转换成 GitHub 源码链接。
 - `onLinkClick?: (href: string) => boolean`：调用方处理本地文档跳转，返回 true 阻止默认导航。
 - HTTP(S) 外部链接在新窗口打开；保留 react-markdown 默认 URL 过滤。
 - 忽略原始 HTML，不启用 HTML 解析或代码高亮插件。

@@ -1,5 +1,7 @@
 # React Modal Creator 示例
 
+以下骨架中的 Modal 与 Button 从 `paper-ink` 导入。
+
 ## 示例 1：确认框（ConfirmModal）
 
 `open` 接收 `title`、`content`、按钮文案及 `onEvent`。`type` 为 `'success'`（确定）、`'cancel'`（取消）、`'closed'`（遮罩/关闭）。点击任一按钮时先触发事件回调，再按结束类事件关闭弹窗。
@@ -72,16 +74,12 @@ const ConfirmModal = forwardRef<ConfirmModalRef, {}>(function ConfirmModal(_, re
     setVisible(false);
   };
 
-  if (!visible) return null;
   return (
-    <div className="mask" onClick={handleClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h3>{title}</h3>
+    <Modal open={visible} title={title} onCancel={handleClose} footer={null}>
         <p>{content}</p>
-        <button onClick={handleOk}>{okBtnText}</button>
-        <button onClick={handleCancel}>{cancelBtnText}</button>
-      </div>
-    </div>
+        <Button onClick={handleOk}>{okBtnText}</Button>
+        <Button onClick={handleCancel}>{cancelBtnText}</Button>
+    </Modal>
   );
 });
 ```
@@ -181,11 +179,8 @@ const FormModal = forwardRef<FormModalRef, {}>(function FormModal(_, ref) {
     setVisible(false);
   };
 
-  if (!visible) return null;
   return (
-    <div className="mask" onClick={handleClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h3>{title}</h3>
+    <Modal open={visible} title={title} onCancel={handleClose} footer={null}>
         <input
           value={formValues.name}
           onChange={(e) => setFormValues((v) => ({ ...v, name: e.target.value }))}
@@ -195,10 +190,9 @@ const FormModal = forwardRef<FormModalRef, {}>(function FormModal(_, ref) {
           value={formValues.amount ?? ''}
           onChange={(e) => setFormValues((v) => ({ ...v, amount: Number(e.target.value) || 0 }))}
         />
-        <button onClick={handleSubmit}>提交</button>
-        <button onClick={handleCancel}>取消</button>
-      </div>
-    </div>
+        <Button onClick={handleSubmit}>提交</Button>
+        <Button onClick={handleCancel}>取消</Button>
+    </Modal>
   );
 });
 ```
@@ -316,14 +310,11 @@ const TableModal = forwardRef<TableModalRef, {}>(function TableModal(_, ref) {
     setVisible(false);
   };
 
-  if (!visible) return null;
   return (
-    <div className="mask" onClick={handleClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h3>{title}</h3>
+    <Modal open={visible} title={title} onCancel={handleClose} footer={null}>
         <div>
-          <button onClick={handleAdd}>新增</button>
-          <button onClick={handleQuery}>刷新</button>
+          <Button onClick={handleAdd}>新增</Button>
+          <Button onClick={handleQuery}>刷新</Button>
         </div>
         <table>
           <thead><tr><th>名称</th><th>数量</th><th>操作</th></tr></thead>
@@ -333,17 +324,16 @@ const TableModal = forwardRef<TableModalRef, {}>(function TableModal(_, ref) {
                 <td>{row.name}</td>
                 <td>{row.amount ?? '-'}</td>
                 <td>
-                  <button onClick={() => handleEdit(row, i)}>编辑</button>
-                  <button onClick={() => handleDelete(row, i)}>删除</button>
+                  <Button onClick={() => handleEdit(row, i)}>编辑</Button>
+                  <Button onClick={() => handleDelete(row, i)}>删除</Button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
-        <button onClick={handleConfirm}>完成</button>
-        <button onClick={handleCancel}>取消</button>
-      </div>
-    </div>
+        <Button onClick={handleConfirm}>完成</Button>
+        <Button onClick={handleCancel}>取消</Button>
+    </Modal>
   );
 });
 ```

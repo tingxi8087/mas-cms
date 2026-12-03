@@ -1,54 +1,11 @@
 .side {
   grid-area: side;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  min-height: 0;
   overflow: hidden;
-  background: #fbfcfd;
-  z-index: 5;
-  border-right: 1px solid #dfe6ea;
+  background: #fafaf8;
+  border-right: 1px solid #deded8;
 }
-
-.sideFooter {
-  flex: 0 0 32px;
-  height: 32px;
-  box-sizing: border-box;
-  color: #5d6970;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  padding: 0 16px;
-  border-top: 1px solid #e7edf0;
-  background: #f7fafb;
-}
-
-.sideMenu {
-  border-inline-end: 0 !important;
-  background: transparent;
-
-  :global {
-    .ant-menu-item,
-    .ant-menu-submenu-title {
-      margin: 4px 8px;
-      width: calc(100% - 16px);
-      border-radius: 8px;
-      color: #31424d;
-    }
-
-    .ant-menu-item-selected {
-      background: #e8f1f3;
-      color: #0b5c6b;
-      font-weight: 600;
-    }
-
-    .ant-menu-item-selected::after {
-      display: none;
-    }
-  }
-}
-
-.collapseButton {
-  width: 28px;
-  height: 28px;
-  color: #5d6970;
-}
+.sideMenu { flex: 1; min-height: 0; overflow: auto; padding: 12px 6px; }
+.sideFooter { display: flex; justify-content: center; border-top: 1px solid #deded8; padding: 4px; }

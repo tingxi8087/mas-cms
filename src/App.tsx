@@ -1,11 +1,16 @@
-import zhCN from "antd/es/locale/zh_CN"; // 引入中文语言包
-import { router } from "@/router";
-import { ConfigProvider } from "antd";
+import { Suspense } from "react";
+import { App as PaperInkApp, ConfigProvider, Spin } from "paper-ink";
 import { RouterProvider } from "react-router-dom";
+import { router } from "@/router";
+
 export default function App() {
   return (
-    <ConfigProvider locale={zhCN}>
-      <RouterProvider router={router} />
+    <ConfigProvider>
+      <PaperInkApp component={false}>
+        <Suspense fallback={<div className="app-loading"><Spin size="large" /></div>}>
+          <RouterProvider router={router} />
+        </Suspense>
+      </PaperInkApp>
     </ConfigProvider>
   );
 }

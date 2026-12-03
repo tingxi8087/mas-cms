@@ -1,23 +1,10 @@
-import {
-  Alert,
-  Avatar,
-  Badge,
-  Button,
-  Card,
-  Dropdown,
-  Modal,
-  Popconfirm,
-  Space,
-  Table,
-  Tag,
-  Tooltip,
-  TreeSelect,
-  message,
-} from "antd";
-import { DownOutlined, PlusOutlined, ReloadOutlined } from "@ant-design/icons";
-import type { ColumnsType, TablePaginationConfig } from "antd/es/table";
-import { useMemo, useRef, useState } from "react";
-import SearchTableForm, { FormFieldConfig } from "@/components/SearchTableForm";
+import { Alert, App, Avatar, Badge, Button, Card, Dropdown, Inline, Input, InputNumber, Pagination, Popconfirm, Select, Table, Tag, Tooltip, type TableColumn } from "paper-ink";
+import { IconChevronDown, IconPlus, IconRefresh } from "paper-ink/icons";
+import DateRangePickerWrapper from "@/components/SearchTableForm/components/DateRangePickerWrapper";
+import NumberRangeInput from "@/components/SearchTableForm/components/NumberRangeInput";
+import SelectAsync from "@/components/SearchTableForm/components/SelectAsync";
+import { useRef, useState } from "react";
+import SearchTableForm, { type SearchField } from "@/components/SearchTableForm";
 import { useElementBottomDistance } from "@/hooks/useElementBottomDistance";
 import { useBasePageTable, useTableChecked } from "@/hooks/useTableHooks";
 import {
@@ -30,7 +17,7 @@ import {
 import {
   Student,
   StudentSearchParams,
-  departmentTree,
+  departmentOptions,
   departmentName,
   roleOptions,
   roleName,
@@ -43,10 +30,25 @@ import UserFormModal, {
 import UserDetailDrawer from "./components/UserDetailDrawer";
 import styles from "./index.module.less";
 
-const MIN_TABLE_SCROLL_Y = 80;
-// 操作栏底部以下的表头、分页、边距和横向滚动条。
-const TABLE_SCROLL_OFFSET = 140;
+const MIN_TABLE_SCROLL_Y = 105;
+// Paper Ink 的滚动高度包含表头，额外预留分页和卡片内外间距。
+const TABLE_SCROLL_OFFSET = 94;
+const emptySearch: StudentSearchParams = {};
+const loadDepartments = async (term: string) => departmentOptions.filter(option => option.label.includes(term.trim()));
+const searchFields: SearchField<StudentSearchParams>[] = [
+  { name: "name", label: "姓名", alwaysVisible: true, control: <Input allowClear placeholder="请输入姓名" /> },
+  { name: "account", label: "账号", control: <Input allowClear placeholder="请输入账号" /> },
+  { name: "status", label: "状态", control: <Select allowClear placeholder="全部状态" options={statusOptions} /> },
+  { name: "department", label: "部门", control: <SelectAsync allowClear placeholder="全部部门" loadOptions={loadDepartments} /> },
+  { name: "roles", label: "角色", control: <Select mode="multiple" allowClear options={roleOptions} placeholder="任一所选角色" /> },
+  { name: "registered", label: "注册日期", wide: true, control: <DateRangePickerWrapper /> },
+  { name: "ageRange", label: "年龄范围", wide: true, control: <NumberRangeInput placeholder={["最小年龄", "最大年龄"]} min={1} max={120} precision={0} />,
+    validate: ({ ageRange }) => ageRange?.leftValue != null && ageRange?.rightValue != null && ageRange.leftValue > ageRange.rightValue
+      ? "最小年龄不能大于最大年龄" : undefined },
+  { name: "id", label: "用户 ID", control: <InputNumber min={1} precision={0} placeholder="请输入用户 ID" /> },
+];
 export default function UserCurd() {
+  const { message, modal } = App.useApp();
   const toolbarRef = useRef<HTMLDivElement>(null);
   const { distance } = useElementBottomDistance(toolbarRef);
   const tableScrollY = Math.max(
@@ -56,72 +58,6 @@ export default function UserCurd() {
   const modalRef = useRef<UserFormModalRef>(null);
   const [detail, setDetail] = useState<Student>();
   const [busy, setBusy] = useState(false);
-  const searchFields = useMemo<FormFieldConfig[]>(
-    () => [
-      { name: "name", label: "姓名", type: "input", placeholder: "请输入姓名" },
-      {
-        name: "account",
-        label: "账号",
-        type: "input",
-        placeholder: "请输入账号",
-      },
-      {
-        name: "status",
-        label: "状态",
-        type: "select",
-        options: statusOptions,
-        placeholder: "全部状态",
-      },
-      {
-        name: "department",
-        label: "部门",
-        type: "custom",
-        component: (
-          <TreeSelect
-            treeData={departmentTree}
-            treeDefaultExpandAll
-            allowClear
-            placeholder="全部部门"
-          />
-        ),
-      },
-      {
-        name: "roles",
-        label: "角色",
-        type: "select",
-        options: roleOptions,
-        itemProps: { mode: "multiple", maxTagCount: "responsive" },
-        placeholder: "任一所选角色",
-      },
-      { name: "registered", label: "注册日期", type: "dateRange", span: 12 },
-      {
-        name: "ageRange",
-        label: "年龄范围",
-        type: "numberRange",
-        span: 12,
-        placeholder: ["最小年龄", "最大年龄"],
-        itemProps: { min: 1, max: 120, precision: 0 },
-        rules: [
-          {
-            validator: (_, value) =>
-              value?.leftValue != null &&
-              value?.rightValue != null &&
-              value.leftValue > value.rightValue
-                ? Promise.reject(new Error("最小年龄不能大于最大年龄"))
-                : Promise.resolve(),
-          },
-        ],
-      },
-      {
-        name: "id",
-        label: "用户 ID",
-        type: "inputNumber",
-        placeholder: "请输入用户 ID",
-        itemProps: { min: 1, precision: 0 },
-      },
-    ],
-    [],
-  );
   const table = useBasePageTable<Student, StudentSearchParams>({
     defaultPageSize: 5,
     cachePageSizeKey: "user-curd-page-size",
@@ -183,31 +119,31 @@ export default function UserCurd() {
       () => setStudentStatusHttp(ids, status),
       status === "enabled" ? "已启用" : "已停用",
     );
-  const columns: ColumnsType<Student> = [
+  const columns: TableColumn<Student>[] = [
     { title: "用户 ID", dataIndex: "id", width: 90, fixed: "left" },
     {
-      title: "姓名",
+      dataIndex: "name", title: "姓名",
       width: 150,
       fixed: "left",
       render: (_, row) => (
-        <Space>
+        <Inline gap={6} wrap={false} align="center">
           <Avatar size="small" src={row.avatar}>
             {row.name.slice(0, 1)}
           </Avatar>
           <Button type="link" size="small" onClick={() => setDetail(row)}>
             {row.name}
           </Button>
-        </Space>
+        </Inline>
       ),
     },
     { title: "账号", dataIndex: "account", width: 130 },
     {
-      title: "部门",
+      dataIndex: "department", title: "部门",
       width: 115,
       render: (_, row) => departmentName(row.department),
     },
     {
-      title: "角色",
+      dataIndex: "roles", title: "角色",
       width: 155,
       render: (_, row) =>
         row.roles.map((role) => (
@@ -217,7 +153,7 @@ export default function UserCurd() {
         )),
     },
     {
-      title: "状态",
+      dataIndex: "status", title: "状态",
       width: 95,
       render: (_, row) => (
         <Badge
@@ -232,7 +168,7 @@ export default function UserCurd() {
       title: "邮箱",
       dataIndex: "email",
       width: 195,
-      ellipsis: { showTitle: false },
+      ellipsis: true,
       render: (value) => <Tooltip title={value}>{value}</Tooltip>,
     },
     { title: "注册日期", dataIndex: "createdAt", width: 120 },
@@ -240,16 +176,16 @@ export default function UserCurd() {
       title: "描述",
       dataIndex: "des",
       width: 180,
-      ellipsis: { showTitle: false },
+      ellipsis: true,
       render: (value) => <Tooltip title={value}>{value || "—"}</Tooltip>,
     },
     {
-      title: "操作",
+      key: "actions", title: "操作",
       width: 160,
       align: "center",
       fixed: "right",
       render: (_, row) => (
-        <Space size={0}>
+        <Inline gap={0} wrap={false}>
           <Button
             type="link"
             size="small"
@@ -258,7 +194,7 @@ export default function UserCurd() {
           >
             编辑
           </Button>
-          <Dropdown
+          <Dropdown trigger={["click"]}
             menu={{
               items: [
                 { key: "detail", label: "查看详情" },
@@ -271,7 +207,7 @@ export default function UserCurd() {
               onClick: ({ key }) => {
                 if (key === "detail") setDetail(row);
                 else
-                  Modal.confirm({
+                  modal.confirm({
                     title: `${row.status === "enabled" ? "停用" : "启用"}${row.name}？`,
                     onOk: () =>
                       changeStatus(
@@ -285,7 +221,7 @@ export default function UserCurd() {
             <Button type="link" size="small">
               <>
                 更多
-                <DownOutlined aria-hidden />
+                <IconChevronDown size={12} aria-hidden />
               </>
             </Button>
           </Dropdown>
@@ -293,6 +229,7 @@ export default function UserCurd() {
             title="确认删除该用户？"
             description={`用户：${row.name}`}
             onConfirm={() => run(() => delStudentHttp(row.id), "删除成功")}
+            okButtonProps={{ "aria-label": "确认删除用户" }}
             okText="删除"
             cancelText="取消"
           >
@@ -300,43 +237,32 @@ export default function UserCurd() {
               删除
             </Button>
           </Popconfirm>
-        </Space>
+        </Inline>
       ),
     },
   ];
-  const onTableChange = (p: TablePaginationConfig) => {
-    clearSelection();
-    if (p.current) table.setPageNum(p.current);
-    if (p.pageSize) table.setPageSize(p.pageSize);
-  };
   return (
     <div className={styles.page}>
       <div className={styles.searchCard}>
-        <Card size="small">
+        <Card size="small" styles={{ body: { padding: 12 } }}>
           <SearchTableForm
-            name="user-search"
+            emptyValues={emptySearch}
             fields={searchFields}
             value={table.searchParams}
-            onFinish={(values) => {
+            onSearch={(values) => {
               clearSelection();
               table.setSearchParams(values);
             }}
-            onReset={() => {
-              clearSelection();
-              table.setSearchParams({});
-            }}
-            enableFieldSetting
             fieldSettingCacheKey="user-curd-search-fields"
-            disabledHideFields={["name"]}
           />
         </Card>
       </div>
-      <Card size="small" className={styles.tableCard}>
+      <Card size="small" styles={{ body: { padding: 12 } }}>
         <div ref={toolbarRef} className={styles.optionsHeader}>
-          <Space wrap>
+          <Inline gap={8} align="center">
             <Button
               type="primary"
-              icon={<PlusOutlined aria-hidden />}
+              icon={<IconPlus size={16} aria-hidden />}
               onClick={() =>
                 modalRef.current?.open({
                   mode: "add",
@@ -366,9 +292,9 @@ export default function UserCurd() {
             <span className={styles.selection}>
               已选 {checkedCount} 项 · 仅当前页
             </span>
-          </Space>
+          </Inline>
           <Button
-            icon={<ReloadOutlined aria-hidden />}
+            icon={<IconRefresh size={16} aria-hidden />}
             disabled={busy}
             onClick={() => {
               clearSelection();
@@ -381,36 +307,34 @@ export default function UserCurd() {
         {table.error ? (
           <Alert
             type="error"
-            message="用户列表加载失败"
+            title="用户列表加载失败"
             action={<Button onClick={table.reloadTable}>重试</Button>}
           />
         ) : (
-          <Table
+          <><Table<Student>
             rowKey="id"
             columns={columns}
-            dataSource={table.tableData}
+            data={table.tableData}
             loading={table.loading || busy}
             size="small"
             scroll={{ x: 1760, y: tableScrollY }}
-            rowSelection={{
-              selectedRowKeys: checkedIds,
-              onSelect: (row, checked) => changeChecked([row.id], checked),
-              onSelectAll: (checked, _rows, changed) =>
-                changeChecked(
-                  changed.map((row) => row.id),
-                  checked,
-                ),
+            selection={{
+              checkedIds,
+              setCheckedIds: next => {
+                changeChecked(checkedIds.filter(id => !next.includes(id)), false);
+                changeChecked(next.filter(id => !checkedIds.includes(id)), true);
+              },
             }}
-            pagination={{
-              current: table.pageNum,
-              pageSize: table.pageSize,
-              total: table.total,
-              pageSizeOptions: [5, 10, 20, 50],
-              showSizeChanger: true,
-              showTotal: (total) => `共 ${total} 条`,
-            }}
-            onChange={onTableChange}
+            locale={{ selectAll: "选择本页全部用户", selectRow: row => `选择${row.name}` }}
           />
+          <Pagination className={styles.pagination} current={table.pageNum} pageSize={table.pageSize}
+            total={table.total} pageSizeOptions={[5, 10, 20, 50]} showSizeChanger align="end"
+            showTotal={total => `共 ${total} 条`} onChange={(page, size) => {
+              clearSelection();
+              if (size !== table.pageSize) table.setPageSize(size);
+              else table.setPageNum(page);
+            }} />
+          </>
         )}
       </Card>
       <UserFormModal ref={modalRef} />

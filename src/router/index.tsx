@@ -1,35 +1,32 @@
-import { AppstoreOutlined, HomeOutlined, CodeOutlined, BarChartOutlined, DatabaseOutlined, SafetyOutlined, LayoutOutlined } from "@ant-design/icons";
+import { lazy } from "react";
+import { IconApps, IconHome, IconCode, IconChartBar, IconDatabase, IconShield, IconLayout, IconTextCaption } from "paper-ink/icons";
 import { Navigate, createHashRouter } from "react-router-dom";
 import { wrapRoutesWithAuth } from "@/.utils/access";
-import { getReactRouter, useLayout } from "@/.utils/routerRender";
-import Index from "@/views/index";
-import UserCurd from "@/views/UserCurd";
-import NoLayout from "@/views/NoLayout";
-import ChartExamples from "@/views/ChartExamples";
-import EBoxUse from "@/views/EBoxUse";
-import AccessPage from "@/views/AccessPage";
-import Login from "@/views/Login";
-import Page403 from "@/views/403";
-import Page404 from "@/views/404";
+import { getReactRouter } from "@/.utils/routerRender";
+const Layout = lazy(() => import("@/layout/Layout"));
+const Index = lazy(() => import("@/views/index"));
+const UserCurd = lazy(() => import("@/views/UserCurd"));
+const NoLayout = lazy(() => import("@/views/NoLayout"));
+const ChartExamples = lazy(() => import("@/views/ChartExamples"));
+const EBoxUse = lazy(() => import("@/views/EBoxUse"));
+const AccessPage = lazy(() => import("@/views/AccessPage"));
+const Login = lazy(() => import("@/views/Login"));
+const Page403 = lazy(() => import("@/views/403"));
+const Page404 = lazy(() => import("@/views/404"));
 
-// import { HashRouter } from "react-router-dom";
+const Guide = lazy(() => import("@/views/Guide"));
+const EditorDemo = lazy(() => import("@/views/EditorDemo"));
 const Router: MasRouter = [
   {
-    hideMenu: true,
-    path: "/",
-    element: <Navigate to={"/index"} />,
-  },
-
-  {
     label: "首页",
-    icon: <HomeOutlined aria-hidden />,
-    path: "/index",
+    icon: <IconHome aria-hidden />,
+    path: "/demo",
     element: <Index />,
     access: "admin",
   },
   {
     label: "组件示例",
-    icon: <AppstoreOutlined aria-hidden />,
+    icon: <IconApps aria-hidden />,
     path: "/curd",
     children: [
       {
@@ -40,20 +37,21 @@ const Router: MasRouter = [
       {
         label: "用户管理",
         path: "/curd/users",
-        icon: <AppstoreOutlined aria-hidden />,
+        icon: <IconApps aria-hidden />,
         element: <UserCurd />,
       },
-      { path: "/charts", label: "图表展示", icon: <BarChartOutlined aria-hidden />, element: <ChartExamples /> },
+      { path: "/editor", label: "富文本编辑器", icon: <IconTextCaption aria-hidden />, element: <EditorDemo /> },
+      { path: "/charts", label: "图表展示", icon: <IconChartBar aria-hidden />, element: <ChartExamples /> },
     ],
   },
 
   {
-    path: "/development", label: "开发示例", icon: <CodeOutlined aria-hidden />,
+    path: "/development", label: "开发示例", icon: <IconCode aria-hidden />,
     children: [
       { path: "/development", element: <Navigate to="/eBoxUse" replace />, hideMenu: true },
-      { path: "/eBoxUse", label: "状态管理", icon: <DatabaseOutlined aria-hidden />, element: <EBoxUse /> },
-      { path: "/accessPage", label: "权限控制", icon: <SafetyOutlined aria-hidden />, access: "admin", element: <AccessPage /> },
-      { path: "/noLayout", label: "独立布局", icon: <LayoutOutlined aria-hidden />, element: <NoLayout /> },
+      { path: "/eBoxUse", label: "状态管理", icon: <IconDatabase aria-hidden />, element: <EBoxUse /> },
+      { path: "/accessPage", label: "权限控制", icon: <IconShield aria-hidden />, access: "admin", element: <AccessPage /> },
+      { path: "/noLayout", label: "独立布局", icon: <IconLayout aria-hidden />, element: <NoLayout /> },
     ],
   },
   {
@@ -73,11 +71,9 @@ const Router: MasRouter = [
   },
 ];
 
-const { reactRouter, accessArr } = getReactRouter(
-  useLayout(wrapRoutesWithAuth(Router))
-);
 // eslint-disable-next-line react-refresh/only-export-components
-export const router = createHashRouter(reactRouter);
-// eslint-disable-next-line react-refresh/only-export-components
-export const routerAccessData = accessArr;
+export const router = createHashRouter([
+  { path: "/", element: <Guide /> },
+  { element: <Layout />, children: getReactRouter(wrapRoutesWithAuth(Router)) },
+]);
 export const RouterIndex = Router;

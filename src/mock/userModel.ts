@@ -6,6 +6,9 @@ export const departmentTree = [
     { title: "运营部", value: "operation-team" }, { title: "客户支持", value: "support" },
   ] },
 ];
+export const departmentOptions = departmentTree.flatMap(group => group.children.map(child => ({
+  label: `${group.title} / ${child.title}`, value: child.value,
+})));
 export const departments = departmentTree.flatMap(group => group.children);
 export const roleOptions = [{ label: "管理员", value: "admin" }, { label: "编辑", value: "editor" }, { label: "访客", value: "viewer" }];
 export const hobbyOptions = ["阅读", "运动", "音乐", "旅行", "摄影", "编程"];

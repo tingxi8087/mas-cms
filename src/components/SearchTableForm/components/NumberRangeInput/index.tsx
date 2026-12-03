@@ -1,116 +1,26 @@
-import React, { useMemo } from 'react';
+import { forwardRef } from "react";
+import { InputNumber, type InputNumberProps, type InputNumberRef } from "paper-ink";
+import styles from "./index.module.less";
 
-import { InputNumber } from 'antd';
-
-import styles from './index.module.less';
-
-export type NumberRangeValue = {
-  leftValue?: number;
-  rightValue?: number;
-  [key: string]: any;
-};
-
-export type NumberRangePlaceholder = string | [string, string] | undefined;
-
-export interface NumberRangeInputProps {
-  value?: NumberRangeValue | [number | undefined, number | undefined]; // 值
-  onChange?: (value?: NumberRangeValue) => void; // 值变化回调
-  placeholder?: NumberRangePlaceholder; // 占位符
-  itemProps?: React.ComponentProps<typeof InputNumber>; // 输入框属性
-  valueFormatter?: (value: NumberRangeValue) => NumberRangeValue; // 值格式化
+export interface NumberRangeValue { leftValue?: number; rightValue?: number }
+interface RangeProps extends Omit<InputNumberProps, "value" | "onChange" | "placeholder"> {
+  value?: NumberRangeValue;
+  onChange?: (next?: NumberRangeValue) => void;
+  placeholder?: [string, string];
 }
-
-/**
- * NumberRangeInput 组件
- * @param {NumberRangeInputProps} props - 组件的属性
- * @param {NumberRangeValue} props.value - 值
- * @param {Function} props.onChange - 值变化回调
- * @param {NumberRangePlaceholder} props.placeholder - 占位符
- * @param {React.ComponentProps<typeof InputNumber>} props.itemProps - 输入框属性
- * @param {Function} props.valueFormatter - 值格式化
- */
-const NumberRangeInput: React.FC<NumberRangeInputProps> = ({
-  value,
-  onChange,
-  placeholder,
-  itemProps,
-  valueFormatter
-}) => {
-
-  // 合并值
-  const mergedValue: NumberRangeValue = Array.isArray(value)
-    ? { leftValue: value[0], rightValue: value[1] }
-    : value || {};
-
-  // 占位符
-  const [startPlaceholder, endPlaceholder] = useMemo(() => {
-    if (Array.isArray(placeholder)) {
-      return placeholder;
-    }
-    return [placeholder || '最小值', placeholder || '最大值'];
-  }, [placeholder]);
-
-  // 触发值变化
-  const triggerChange = (changedValue: Partial<NumberRangeValue>) => {
-    // 值格式化
-    const nextValue = valueFormatter
-      ? valueFormatter({ 
-          ...mergedValue,
-          ...changedValue
-        })
-      : {
-          ...mergedValue,
-          ...changedValue
-        };
-    if (
-      (nextValue.leftValue === undefined || nextValue.leftValue === null) &&
-      (nextValue.rightValue === undefined || nextValue.rightValue === null)
-    ) {
-      onChange?.(undefined);
-      return;
-    }
-    onChange?.(nextValue);
-  };
-
-  // 处理左值变化
-  const handleLeftChange = (val: string | number | null) => {
-    triggerChange({ leftValue: typeof val === 'number' ? val : val === null ? undefined : Number(val) });
-  };
-
-  // 处理右值变化
-  const handleRightChange = (val: string | number | null) => {
-    triggerChange({ rightValue: typeof val === 'number' ? val : val === null ? undefined : Number(val) });
-  };
-
-
-  // 共享样式
-  const sharedStyle = { width: '100%', ...(itemProps?.style || {}) };
-  // 共享属性
-  const sharedProps: React.ComponentProps<typeof InputNumber> = {
-    controls: false,
-    ...(itemProps || {}),
-    style: sharedStyle
-  };
-
-  return (
-    <div className={styles.numberRange}>
-      <InputNumber
-        {...sharedProps}
-        placeholder={startPlaceholder}
-        value={mergedValue.leftValue}
-        onChange={handleLeftChange}
-      />
-      <span className={styles.rangeSeparator}>-</span>
-      <InputNumber
-        {...sharedProps}
-        placeholder={endPlaceholder}
-        value={mergedValue.rightValue}
-        onChange={handleRightChange}
-      />
-    </div>
-  );
-};
+const NumberRangeInput = forwardRef<InputNumberRef, RangeProps>(function NumberRangeInput(
+  { value, onChange, placeholder = ["最小值", "最大值"], id, ...props }, ref) {
+  function update(key: keyof NumberRangeValue, next: string | number | null) {
+    const range = { ...value, [key]: next == null ? undefined : Number(next) };
+    onChange?.(range.leftValue == null && range.rightValue == null ? undefined : range);
+  }
+  return <div className={styles.range}>
+    <InputNumber style={{ width: "100%" }} {...props} id={id} ref={ref} value={value?.leftValue ?? null} controls={false}
+      placeholder={placeholder[0]} onChange={next => update("leftValue", next)} />
+    <span aria-hidden="true">–</span>
+    <InputNumber style={{ width: "100%" }} {...props} value={value?.rightValue ?? null} controls={false} aria-label={placeholder[1]} aria-labelledby={undefined}
+      placeholder={placeholder[1]} onChange={next => update("rightValue", next)} />
+  </div>;
+});
 
 export default NumberRangeInput;
-
-

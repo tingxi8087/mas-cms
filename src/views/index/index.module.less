@@ -1,5 +1,13 @@
-.page { display: flex; flex-direction: column; gap: 12px; }
-.intro { margin: 0 0 12px; line-height: 1.8; color: #526077; }
-.facts { margin-top: 16px; }
-.entry { height: 100%; h3 { margin: 12px 0 8px; font-size: 15px; } p { color: #738095; min-height: 40px; font-size: 12px; line-height: 1.7; } }
-.icon { color: #1677ff; font-size: 22px; }
+.page { display: grid; gap: 14px; }
+.intro {
+  h1 { font-size: clamp(25px, 3vw, 38px); font-weight: 650; letter-spacing: -.035em; margin: 0; }
+  p { color: #55584e; max-width: 65ch; line-height: 1.8; margin: 8px 0 16px; }
+}
+.examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px; }
+.entry {
+  position: relative; display: block; padding: 18px; color: #2a2d23; background: #fff; border: 1px solid #deded8; border-radius: 8px; text-decoration: none;
+  h2 { margin: 18px 0 4px; font-size: 16px; }
+  p { font-size: 13px; line-height: 1.6; color: #676a61; }
+  &:hover, &:focus-visible { border-color: #666958; background: #fcfcf8; }
+}
+.arrow { position: absolute; top: 18px; right: 14px; }

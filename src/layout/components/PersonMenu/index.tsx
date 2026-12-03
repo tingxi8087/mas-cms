@@ -1,34 +1,16 @@
-import React from "react";
-import { UserOutlined } from "@ant-design/icons";
-import { Avatar, MenuProps } from "antd";
-import { Dropdown, Space } from "antd";
+import { Dropdown } from "paper-ink";
+import { IconChevronDown, IconUser } from "paper-ink/icons";
 import { useNavigate } from "react-router-dom";
 import styles from "./index.module.less";
 
-const PersonMenu: React.FC = () => {
+export default function PersonMenu() {
   const navigate = useNavigate();
-  const items: MenuProps["items"] = [
-    {
-      key: "1",
-      label: "退出登录",
-      onClick: () => {
-        navigate("/login", { replace: true });
-      },
-    },
-  ];
-  return (
-    <div className={styles.personMenu}>
-      <Dropdown menu={{ items }} placement="bottom">
-        <Space>
-          <Avatar
-            className={styles.personAvatar}
-            icon={<UserOutlined />}
-          />
-          <span className={styles.personName}>admin</span>
-        </Space>
-      </Dropdown>
-    </div>
-  );
-};
-
-export default PersonMenu;
+  return <Dropdown placement="bottomRight" trigger={["click"]} autoFocus menu={{
+    items: [{ key: "logout", label: "退出登录" }],
+    onClick: () => navigate("/login", { replace: true }),
+  }}>
+    <button type="button" className={styles.personMenu} aria-label="管理员账户">
+      <IconUser size={16} /><span>admin</span><IconChevronDown size={14} />
+    </button>
+  </Dropdown>;
+}

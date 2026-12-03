@@ -6,7 +6,7 @@ export const layoutConfig = eBox({
   navHeight: 50,
   navPadding: 16,
   sideNavWidth: 200,
-  boxMinWidth: 1200,
+  boxMinWidth: 0,
   collapsed: false,
   bodyPadding: {
     top: 4,

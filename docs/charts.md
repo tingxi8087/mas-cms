@@ -16,7 +16,7 @@
 
 组件按需注册折线、柱状、饼图及 grid、tooltip、legend、aria 和 CanvasRenderer；新增图表类型时按需补充注册。尺寸变化复用 `useDomChange`，关闭 DOM mutation 监听，避免图表自身绘制重复触发监听。
 
-数据读取位于 `src/mock/charts.ts`，图表配置、加载与空状态位于 `src/views/ChartExamples`。数据请求复用 `useResource`，卡片、切换器、加载与空状态使用 Ant Design。
+数据读取位于 `src/mock/charts.ts`，图表配置、加载与空状态位于 `src/views/ChartExamples`。数据请求复用 `useResource`，卡片、切换器、加载与空状态使用 Paper Ink。
 
 ## 导航
 

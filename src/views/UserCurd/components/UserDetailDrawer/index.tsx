@@ -1,9 +1,9 @@
-import { Avatar, Badge, Descriptions, Drawer, Space, Tag } from "antd";
+import { Avatar, Badge, Descriptions, Drawer, Inline, Stack, Tag } from "paper-ink";
 import { Student, departmentName, roleName } from "@/mock/userModel";
 export default function UserDetailDrawer({ user, onClose }: { user?: Student; onClose: () => void }) {
-  return <Drawer title="用户详情" open={!!user} onClose={onClose} width={520}>
-    {user && <Space direction="vertical" size={24} style={{ width: "100%" }}>
-      <Space><Avatar src={user.avatar} size={56}>{user.name.slice(0, 1)}</Avatar><div><strong>{user.name}</strong><div>{user.account}</div></div></Space>
+  return <Drawer title="用户详情" open={!!user} onClose={onClose} width="min(520px, 100vw)">
+    {user && <Stack gap={24} style={{ width: "100%" }}>
+      <Inline gap={10} align="center"><Avatar src={user.avatar} size={56}>{user.name.slice(0, 1)}</Avatar><div><strong>{user.name}</strong><div>{user.account}</div></div></Inline>
       <Descriptions column={1} bordered size="small">
         <Descriptions.Item label="用户 ID">{user.id}</Descriptions.Item>
         <Descriptions.Item label="状态"><Badge status={user.status === "enabled" ? "success" : "default"} text={user.status === "enabled" ? "启用" : "停用"} /></Descriptions.Item>
@@ -19,6 +19,6 @@ export default function UserDetailDrawer({ user, onClose }: { user?: Student; on
         <Descriptions.Item label="兴趣爱好">{user.hobbies.join("、") || "—"}</Descriptions.Item>
         <Descriptions.Item label="描述">{user.des || "—"}</Descriptions.Item>
       </Descriptions>
-    </Space>}
+    </Stack>}
   </Drawer>;
 }

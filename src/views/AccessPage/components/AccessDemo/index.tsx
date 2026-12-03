@@ -1,4 +1,4 @@
-import { Button, Card, Space, Tag } from "antd";
+import { Button, Card, Inline, Tag } from "paper-ink";
 import Access from "@/components/Access";
 import { hasAccess } from "@/.utils/access";
 import { useAccess } from "@/hooks/useAccess";
@@ -11,7 +11,7 @@ export default function AccessDemo() {
   return (
     <Card size="small" title="按钮级权限示例">
       <div className={styles.demo}>
-        <Space>
+        <Inline>
           <Tag color={canCreate ? "green" : "red"}>admin: {String(canCreate)}</Tag>
           <Tag color={canRemove ? "green" : "red"}>
             user:remove: {String(canRemove)}
@@ -19,7 +19,7 @@ export default function AccessDemo() {
           <Tag color={hasAccess("admin") ? "green" : "red"}>
             hasAccess: {String(hasAccess("admin"))}
           </Tag>
-        </Space>
+        </Inline>
 
         <div className={styles.actions}>
           <Access code="admin">

@@ -1,13 +1,17 @@
 import style from "./index.module.less";
 import Nav from "./components/Nav";
 import Side from "./components/Side";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { layoutStore } from "@/store/sys";
 import { layoutConfig } from "./layoutConfig";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import PublicBreadcrumb from "@/components/PublicBreadcrumb";
 
+import { beforePageChange } from "@/router/routerGuard";
+
 export default function Layout() {
+  const location = useLocation();
+  useLayoutEffect(() => beforePageChange(location), [location]);
   const { sideNavHide, topNavHide } = layoutStore;
   const {
     NAV_NAME,
@@ -17,7 +21,7 @@ export default function Layout() {
     boxMinWidth,
     bodyPadding,
   } = layoutConfig;
-  document.title = NAV_NAME;
+  useEffect(() => { document.title = NAV_NAME; }, [NAV_NAME]);
 
   useEffect(() => {
     const collapsedEvent = () => {

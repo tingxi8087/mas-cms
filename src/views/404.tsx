@@ -1,4 +1,4 @@
-import { Result } from "antd";
+import { Result } from "paper-ink";
 import styles from "./statusPage.module.less";
 
 const Page404 = () => {

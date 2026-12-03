@@ -9,6 +9,8 @@ description: 按 useImperativeHandle + ref.open 规范创建高复用、不接�
 
 不要把 `open` 设计成等待关闭结果的 Promise。Promise 只能完成一次，无法表达弹窗打开期间的新增、编辑、删除、刷新、下一步、选择等连续事件。统一使用事件回调，让调用方可以在弹窗关闭前持续接收事件。
 
+本仓库的弹窗 UI 使用 `paper-ink` 的 `Modal`，示例见 `src/views/index/components/DocumentModal` 和 `src/views/UserCurd/components/UserFormModal`。
+
 ## 核心规范
 
 | 条目 | 内容 |
