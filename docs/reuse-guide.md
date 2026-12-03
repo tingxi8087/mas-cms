@@ -22,7 +22,7 @@
 | ECharts 图表 | `src/components/EChart` | [图表说明](charts.md)、`src/views/ChartExamples` |
 | 富文本 | `src/components/EditorPro` | 优先检查已有封装 |
 | 面包屑 | `src/components/PublicBreadcrumb` | 沿用布局提供的入口 |
-| 本地缓存与工具 | `src/utils/localStore.ts`、`src/utils/index.ts` | 先检查数据格式和已有调用 |
+| 本地缓存与工具 | `src/hooks/useTableHooks.ts`、`src/utils/index.ts` | 先检查数据格式和已有调用 |
 
 ## 基础 UI 选择
 

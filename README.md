@@ -16,7 +16,7 @@ MAS-CMS 是一个基于 React + Vite + TypeScript + Ant Design 的后台管理�
 - 样式：Less / CSS Modules
 - 请求：Axios
 - 状态：e-boxes
-- 其他：moment、lodash、react-quill、mas-encrypt
+- 其他：moment、lodash、react-quill
 
 ## 快速开始
 
@@ -561,28 +561,6 @@ export const layoutConfig = eBox({
 - `boxMinWidth` 用于整个后台的最小宽度，推荐按业务表格复杂度配置，常见值是 `1200` 或 `1360`。
 - 不要在业务页面里覆盖整体布局尺寸。
 - 如果要新增布局配置，优先放进 `layoutConfig`，不要散落在多个组件常量里。
-
-### localStore 工具
-
-`src/utils/localStore.ts` 提供了基于 `localStorage` 的加密存储封装：
-
-- `localStoreSet`
-- `localStoreGet`
-- `localStoreHas`
-- `localStoreGetAll`
-- `localStoreDel`
-
-适用场景：
-
-- 登录 token。
-- 用户偏好。
-- 需要跨刷新保留的轻量配置。
-
-注意：
-
-- 它会写入统一的 `masStore`。
-- 适合少量本地状态，不适合存大对象或高频变化数据。
-- 读取失败会抛错，使用时要注意异常处理或清缓存提示。
 
 ## Hooks 用法场景
 
