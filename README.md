@@ -2,9 +2,9 @@
 
 用 React、TypeScript 和 Paper Ink 构建管理后台。模板把查询表单、分页表格、编辑弹窗和权限控制放进可运行的页面，适合从用户管理示例起步开发自己的业务。
 
-[使用文档](https://tingxi8087.github.io/mas-cms/) · [在线演示](https://tingxi8087.github.io/mas-cms/#/demo) · [Paper Ink 组件文档](https://tingxi8087.github.io/paper-ink/)
+[使用引导和在线演示](https://tingxi8087.github.io/mas-cms/) · [Paper Ink 组件文档](https://tingxi8087.github.io/paper-ink/)
 
-![mas-cms 在线演示中的图表页面](public/demo-preview.png)
+![mas-cms 后台图表页面](public/demo-preview.png)
 
 ## 快速开始
 
@@ -14,10 +14,12 @@
 git clone https://github.com/tingxi8087/mas-cms.git
 cd mas-cms
 cnpm install
-npm run dev
+npm run start
 ```
 
-打开 [本地文档](http://localhost:8780/) 或 [本地后台](http://localhost:8780/#/demo)。如果 8780 端口已被使用，以终端输出的地址为准。在线演示使用浏览器内存中的 Mock 数据，刷新页面会恢复初始记录；查询字段设置和分页容量保存在当前浏览器。
+打开 [本地后台](http://localhost:8780/)，首次进入会看到登录页。输入任意非空用户名和密码即可进入后台首页，侧栏保留全部功能示例。端口以终端输出为准。
+
+登录使用本地 Mock。当前标签页只保存用户名，刷新后仍可继续使用；点击右上角「退出登录」可清除会话。业务记录使用内存 Mock，刷新后恢复初始数据；查询字段设置和分页容量保存在本机。接入真实业务时，请替换 Mock 登录并在服务端校验权限。
 
 ## 新增一个页面
 
@@ -51,13 +53,13 @@ import Inventory from "@/views/Inventory";
 
 ## 常用功能
 
-| 功能 | 在线体验 | 实现入口 |
+| 侧栏示例 | 功能 | 开发参考 |
 | --- | --- | --- |
-| 用户管理 | [查询、翻页、编辑和批量操作](https://tingxi8087.github.io/mas-cms/#/curd/users) | [查询表单](src/components/SearchTableForm/index.tsx) · [表格 hooks](src/hooks/useTableHooks.ts) |
-| 图表 | [查看趋势与数据分布](https://tingxi8087.github.io/mas-cms/#/charts) | [图表说明](docs/charts.md) |
-| 状态管理 | [体验多组件状态同步](https://tingxi8087.github.io/mas-cms/#/eBoxUse) | [e-boxes 示例](src/views/EBoxUse/index.tsx) |
-| 权限控制 | [查看按钮的可见与禁用状态](https://tingxi8087.github.io/mas-cms/#/accessPage) | [权限 hook](src/hooks/useAccess.ts) |
-| 富文本 | [编辑公告并查看 HTML 输出](https://tingxi8087.github.io/mas-cms/#/editor) | [Tiptap 编辑器](src/components/EditorPro/index.tsx) |
+| 用户管理 | 查询、翻页、编辑和批量操作 | [查询表单](src/components/SearchTableForm/index.tsx) · [表格 hooks](src/hooks/useTableHooks.ts) |
+| 图表展示 | 趋势与数据分布 | [图表说明](docs/charts.md) |
+| 状态管理 | 多组件状态同步 | [e-boxes 示例](src/views/EBoxUse/index.tsx) |
+| 权限控制 | 按钮的可见与禁用状态 | [权限 hook](src/hooks/useAccess.ts) |
+| 富文本编辑器 | 编辑公告并查看 HTML 输出 | [Tiptap 编辑器](src/components/EditorPro/index.tsx) |
 
 接入后端时，从 [HTTP 客户端](src/http/index.ts) 和 [请求封装](src/http/request.ts) 开始。新页面的目录、组件归属及更多示例见[复用指南](docs/reuse-guide.md)。
 
@@ -72,11 +74,12 @@ npm run test:e2e
 npm run build
 ```
 
-生产文件输出到 `dist/`。浏览器测试使用独立端口，由 Playwright 启动和关闭服务。需要在本机检查 GitHub Pages 子路径时运行下面两条命令，再打开 [Pages 本地预览](http://localhost:4173/mas-cms/)。
+生产文件输出到 `dist/`。浏览器测试使用独立端口，由 Playwright 启动和关闭服务。
 
-```sh
-npm run build -- --base=/mas-cms/
-npm run preview -- --base=/mas-cms/ --port 4173
-```
+## GitHub Pages
 
-在 GitHub 仓库的 **Settings → Pages → Build and deployment** 选择 **GitHub Actions**。推送到 `main` 后，[部署工作流](.github/workflows/pages.yml) 会检查项目、构建并发布文档与演示。若更换仓库名称，需同步修改工作流中的 `--base` 和 README 的公开地址。
+[使用引导](https://tingxi8087.github.io/mas-cms/) 由 [pages-guide 分支](https://github.com/tingxi8087/mas-cms/tree/pages-guide) 维护。在该分支编辑 `guide.md` 更新章节，编辑 `src/views/Guide/` 调整引导页。首页的「进入演示」会打开 [main 的 Mock 后台](https://tingxi8087.github.io/mas-cms/demo/)，自动以演示管理员身份进入后台首页。
+
+两个分支中任一分支有推送，都会触发 [main 上的部署工作流](.github/workflows/pages.yml)。工作流将引导发布到 `/mas-cms/`，将最新 main 构建到 `/mas-cms/demo/`。后台示例只需改 main，部署成功后即可在线体验。只有演示构建设置 `VITE_PAGES_DEMO=true`。本地 `npm run start` 和常规 `npm run build` 默认要求 Mock 登录。
+
+首次部署需将两个分支推送至同一仓库，在 **Settings → Pages → Build and deployment** 选择 **GitHub Actions**。也可以在 main 手动运行部署工作流。

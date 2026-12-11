@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+import { login } from "./login";
+
+test.beforeEach(async ({ page }) => { await login(page); });
+
 test("公告编辑器支持中文、格式、链接、粘贴和重置", async ({ page }) => {
   await page.goto("/#/editor");
   const body = page.getByRole("textbox", { name: "正文" });

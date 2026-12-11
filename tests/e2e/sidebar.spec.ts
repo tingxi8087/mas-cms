@@ -1,7 +1,11 @@
 import { expect, test } from "@playwright/test";
 
+import { login } from "./login";
+
+test.beforeEach(async ({ page }) => { await login(page); });
+
 test("收起菜单后图标居中，仍可访问子页面", async ({ page }) => {
-  await page.goto("/#/demo");
+  await page.goto("/#/home");
   await page.getByRole("button", { name: "收起菜单" }).click();
   const menu = page.getByRole("navigation", { name: "后台导航" });
   const selected = menu.getByRole("button", { name: "首页", exact: true });

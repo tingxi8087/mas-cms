@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+import { login } from "./login";
+
+test.beforeEach(async ({ page }) => { await login(page); });
+
 test("用户 CRUD 复用表格 hook 后仍支持翻页、查询、编辑和刷新", async ({ page }) => {
   await page.goto("/#/curd/users");
   const rows = page.getByRole("table").locator("tbody tr").filter({ has: page.getByRole("checkbox") });

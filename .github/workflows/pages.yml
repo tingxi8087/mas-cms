@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -33,11 +35,36 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Browser tests
         run: npm run test:e2e
-      - name: Build documentation and demo
-        run: npm run build -- --base=/mas-cms/
+      - name: Build admin template
+        run: npm run build
+
+      - name: Build latest main as the Mock demo
+        env:
+          VITE_PAGES_DEMO: 'true'
+        run: npm run build -- --base=/mas-cms/demo/
+      - uses: actions/checkout@v4
+        with:
+          ref: pages-guide
+          path: guide
+      - name: Build guide
+        working-directory: guide
+        run: |
+          npx --yes cnpm@9 install
+          npm run build -- --base=/mas-cms/
+      - name: Assemble Pages site
+        run: |
+          mkdir site
+          mv guide/dist site/mas-cms
+          mv dist site/mas-cms/demo
+      - name: Verify published guide and demo entry
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory site &
+          trap 'kill "$!"' EXIT
+          curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:4173/mas-cms/ -o /dev/null
+          node scripts/check-pages.mjs http://127.0.0.1:4173/mas-cms/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: site/mas-cms
 
   deploy:
     needs: build

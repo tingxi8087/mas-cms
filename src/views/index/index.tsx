@@ -35,7 +35,7 @@ export default function Index() {
   const modal = useRef<DocumentModalRef>(null);
   return <div className={styles.page}>
     <Card className={styles.intro}>
-      <h1>后台演示</h1>
+      <h1>后台首页</h1>
       <p>打开示例体验常用后台操作。用户资料在浏览器内存中保存，刷新后恢复；表格页容量和查询字段偏好保存在本机。</p>
       <Inline wrap>{["React", "TypeScript", "Paper Ink", "e-boxes"].map(name => <Tag key={name}>{name}</Tag>)}</Inline>
     </Card>

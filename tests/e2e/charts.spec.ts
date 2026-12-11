@@ -1,10 +1,14 @@
 import { expect, test } from "@playwright/test";
 
+import { login } from "./login";
+
+test.beforeEach(async ({ page }) => { await login(page); });
+
 test("后台导览、导航分组、独立布局与本地文档", async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto('/#/demo');
-  await expect(page.getByRole('heading', { name: '后台演示', exact: true })).toBeVisible();
+  await page.goto('/#/home');
+  await expect(page.getByRole('heading', { name: '后台首页', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '图表使用说明', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('src/components/EChart');
   await page.getByRole('dialog').getByRole('button', { name: '关闭' }).click();
@@ -19,7 +23,7 @@ test("后台导览、导航分组、独立布局与本地文档", async ({ page 
   await page.goto('/#/noLayout');
   await expect(page.getByRole('navigation', { name: '后台导航' })).toHaveCount(0);
   await page.getByRole('link', { name: '返回首页' }).click();
-  await expect(page).toHaveURL(/#\/demo$/);
+  await expect(page).toHaveURL(/#\/home$/);
   expect(errors).toEqual([]);
 });
 
@@ -48,14 +52,14 @@ test("图表绘制、范围切换、空状态、刷新与尺寸适配", async ({
   await page.screenshot({ path: test.info().outputPath('charts.png'), fullPage: true });
   await page.setViewportSize({ width: 800, height: 900 });
   await expect.poll(async () => Math.abs((await chart.locator('canvas').boundingBox())!.width - (await chart.boundingBox())!.width)).toBeLessThan(1);
-  await page.goto('/#/demo');
+  await page.goto('/#/home');
   await page.goto('/#/charts');
   await expect(page.locator('canvas')).toHaveCount(4);
   expect(errors).toEqual([]);
 });
 
 test("文档 Markdown 渲染和相对文档链接", async ({ page }) => {
-  await page.goto('/#/demo');
+  await page.goto('/#/home');
   await page.getByRole('button', { name: '开发约定', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: '项目开发约定', exact: true })).toBeVisible();
@@ -70,7 +74,7 @@ test("文档 Markdown 渲染和相对文档链接", async ({ page }) => {
   await expect(dialog).not.toBeVisible();
   await page.getByRole('button', { name: '开发约定', exact: true }).click();
   await expect(dialog.getByRole('heading', { name: '项目开发约定', exact: true })).toBeVisible();
-  await expect(page).toHaveURL(/#\/demo$/);
+  await expect(page).toHaveURL(/#\/home$/);
 });
 
 test("退出与演示登录、权限按钮及状态页", async ({ page }) => {
@@ -82,12 +86,12 @@ test("退出与演示登录、权限按钮及状态页", async ({ page }) => {
   await page.getByRole("menuitem", { name: "退出登录" }).click();
   await expect(page).toHaveURL(/#\/login$/);
   await expect(page.getByRole("navigation", { name: "后台导航" })).toHaveCount(0);
-  await page.getByRole("button", { name: "进入演示" }).click();
+  await page.getByRole("button", { name: /^登\s*录$/ }).click();
   await expect(page.getByText("请输入用户名", { exact: true })).toBeVisible();
   await page.getByPlaceholder("用户名", { exact: true }).fill("demo");
   await page.getByPlaceholder("密码", { exact: true }).fill("demo");
-  await page.getByRole("button", { name: "进入演示" }).click();
-  await expect(page.getByRole("heading", { name: "后台演示" })).toBeVisible();
+  await page.getByRole("button", { name: /^登\s*录$/ }).click();
+  await expect(page.getByRole("heading", { name: "后台首页" })).toBeVisible();
   for (const [path, title] of [["/403", "403"], ["/unknown-route", "404"]]) {
     await page.goto("/#" + path);
     await expect(page.getByText(title, { exact: true }).last()).toBeVisible();
