@@ -183,3 +183,40 @@ test("异步部门、日期范围和字段排序保留有效查询", async ({ pa
   await page.reload();
   await expect(search.getByRole("textbox").first()).toHaveAccessibleName("账号");
 });
+
+test("用户表格在窄屏可横滚读取中间字段，超宽屏铺满容器", async ({ page }) => {
+  await page.goto("/#/curd/users");
+  const table = page.getByRole("table");
+  const firstRow = table.locator("tbody tr").first();
+  const more = firstRow.getByRole("button", { name: "更多", exact: true });
+  await expect(more).toBeVisible();
+  for (const width of [390, 768, 1505, 2300]) {
+    await page.setViewportSize({ width, height: 900 });
+    const name = table.getByRole("columnheader", { name: "姓名", exact: true });
+    await expect.poll(() => name.evaluate(cell => getComputedStyle(cell).left !== "auto")).toBe(width !== 390);
+    const sizes = await table.evaluate(el => [el.parentElement!.clientWidth, el.getBoundingClientRect().width]);
+    expect(Math.abs(sizes[1] - Math.max(sizes[0], 1760))).toBeLessThanOrEqual(1);
+    if (width === 390) {
+      for (const label of ["账号", "部门", "手机号"]) {
+        const header = table.getByRole("columnheader", { name: label, exact: true });
+        await header.evaluate(cell => cell.scrollIntoView({ block: "nearest", inline: "center" }));
+        expect(await header.evaluate(cell => {
+          const box = cell.getBoundingClientRect();
+          return cell.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+        })).toBe(true);
+      }
+    }
+    await more.scrollIntoViewIfNeeded();
+    const offset = await more.evaluate(button => {
+      const range = document.createRange();
+      range.selectNodeContents(button.querySelector(".pi-button__content")!);
+      const text = range.getBoundingClientRect();
+      const icon = button.querySelector("svg")!.getBoundingClientRect();
+      return Math.abs(text.y + text.height / 2 - icon.y - icon.height / 2);
+    });
+    expect(offset).toBeLessThanOrEqual(1);
+    await more.click();
+    await expect(page.getByRole("menuitem", { name: "查看详情" })).toBeVisible();
+    await page.keyboard.press("Escape");
+  }
+});

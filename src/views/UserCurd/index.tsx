@@ -30,6 +30,7 @@ import UserFormModal, {
 import UserDetailDrawer from "./components/UserDetailDrawer";
 import styles from "./index.module.less";
 
+const MIN_WIDTH_FOR_FIXED_COLUMNS = 640;
 const MIN_TABLE_SCROLL_Y = 105;
 // Paper Ink 的滚动高度包含表头，额外预留分页和卡片内外间距。
 const TABLE_SCROLL_OFFSET = 94;
@@ -50,7 +51,8 @@ const searchFields: SearchField<StudentSearchParams>[] = [
 export default function UserCurd() {
   const { message, modal } = App.useApp();
   const toolbarRef = useRef<HTMLDivElement>(null);
-  const { distance } = useElementBottomDistance(toolbarRef);
+  const { distance, rect } = useElementBottomDistance(toolbarRef);
+  const pinColumns = (rect?.width ?? 0) >= MIN_WIDTH_FOR_FIXED_COLUMNS;
   const tableScrollY = Math.max(
     MIN_TABLE_SCROLL_Y,
     Math.floor(distance - TABLE_SCROLL_OFFSET),
@@ -120,11 +122,11 @@ export default function UserCurd() {
       status === "enabled" ? "已启用" : "已停用",
     );
   const columns: TableColumn<Student>[] = [
-    { title: "用户 ID", dataIndex: "id", width: 90, fixed: "left" },
+    { title: "用户 ID", dataIndex: "id", width: 90, fixed: pinColumns ? "left" : undefined },
     {
       dataIndex: "name", title: "姓名",
       width: 150,
-      fixed: "left",
+      fixed: pinColumns ? "left" : undefined,
       render: (_, row) => (
         <Inline gap={6} wrap={false} align="center">
           <Avatar size="small" src={row.avatar}>
@@ -183,7 +185,7 @@ export default function UserCurd() {
       key: "actions", title: "操作",
       width: 160,
       align: "center",
-      fixed: "right",
+      fixed: pinColumns ? "right" : undefined,
       render: (_, row) => (
         <Inline gap={0} wrap={false}>
           <Button
@@ -218,11 +220,8 @@ export default function UserCurd() {
               },
             }}
           >
-            <Button type="link" size="small">
-              <>
-                更多
-                <IconChevronDown size={12} aria-hidden />
-              </>
+            <Button type="link" size="small" icon={<IconChevronDown size={12} aria-hidden />} iconPlacement="end">
+              更多
             </Button>
           </Dropdown>
           <Popconfirm
@@ -317,7 +316,7 @@ export default function UserCurd() {
             data={table.tableData}
             loading={table.loading || busy}
             size="small"
-            scroll={{ x: 1760, y: tableScrollY }}
+            scroll={{ x: "max(100%, 1760px)", y: tableScrollY }}
             selection={{
               checkedIds,
               setCheckedIds: next => {
