@@ -80,6 +80,8 @@ npm run build
 
 [使用引导](https://tingxi8087.github.io/mas-cms/) 由 [pages-guide 分支](https://github.com/tingxi8087/mas-cms/tree/pages-guide) 维护。在该分支编辑 `guide.md` 更新章节，编辑 `src/views/Guide/` 调整引导页。首页的「进入演示」会打开 [main 的 Mock 后台](https://tingxi8087.github.io/mas-cms/demo/)，自动以演示管理员身份进入后台首页。
 
-两个分支中任一分支有推送，都会触发 [main 上的部署工作流](.github/workflows/pages.yml)。工作流将引导发布到 `/mas-cms/`，将最新 main 构建到 `/mas-cms/demo/`。后台示例只需改 main，部署成功后即可在线体验。只有演示构建设置 `VITE_PAGES_DEMO=true`。本地 `npm run start` 和常规 `npm run build` 默认要求 Mock 登录。
+Pages 仅手动发布。推送到 `main` 或 `pages-guide` 都不会触发构建。首次配置时，确保同一仓库中已有这两个分支，并在 **Settings → Pages → Build and deployment** 选择 **GitHub Actions**。
 
-首次部署需将两个分支推送至同一仓库，在 **Settings → Pages → Build and deployment** 选择 **GitHub Actions**。也可以在 main 手动运行部署工作流。
+需要上线时，在 GitHub 的 **Actions → Deploy docs and demo to GitHub Pages** 中点击 **Run workflow**，选择 `main` 并确认运行。[部署工作流](.github/workflows/pages.yml) 会读取两个分支的最新代码，运行测试、构建并验证「进入演示」入口，随后将引导页和后台分别发布到 `/mas-cms/` 和 `/mas-cms/demo/`。
+
+只有演示构建设置 `VITE_PAGES_DEMO=true`。本地 `npm run start` 和常规 `npm run build` 默认要求 Mock 登录。
