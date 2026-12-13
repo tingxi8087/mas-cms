@@ -28,7 +28,7 @@
     "dayjs": "^1.11.21",
     "e-boxes": "^0.0.2",
     "echarts": "^6.1.0",
-    "paper-ink": "^0.2.1",
+    "paper-ink": "^0.2.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-markdown": "^10.1.0",
